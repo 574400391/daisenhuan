@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <title>星环纪元 · Stellar Forge</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <canvas id="space"></canvas
+    ><canvas id="screen" aria-label="星球建造区"></canvas>
+    <main id="hud">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 54 54">
+            <g fill="none" stroke="currentColor">
+              <circle cx="27" cy="27" r="17" stroke-width="3" />
+              <ellipse
+                cx="27"
+                cy="27"
+                rx="28"
+                ry="8"
+                transform="rotate(-38 27 27)"
+                stroke-width="2.7"
+              />
+              <path d="M16 23 Q20 14 29 15" stroke-width="2.5" />
+            </g>
+            <circle cx="43" cy="8" r="4.4" fill="#64f6ff" />
+          </svg>
+          <div>星环纪元<small>STELLAR FORGE</small></div>
+        </div>
+        <div class="bar glass" id="resources"></div>
+        <div class="controls">
+          <div class="glass speeds" id="speeds"></div>
+          <button id="settings" class="glass square" title="设置"></button>
+        </div>
+      </header>
+      <button class="mission glass" id="mission"></button>
+      <nav id="nav"></nav>
+      <section id="place"></section>
+      <section id="dock" class="glass"></section>
+      <div id="zoom"></div>
+      <footer id="planet"></footer>
+      <div id="tip"></div>
+      <div id="toast" role="status"></div>
+    </main>
+    <div id="overlay" hidden>
+      <div id="dialog" class="glass" role="dialog"></div>
+    </div>
+    <div id="load">正在生成星球…</div>
+    <script src="game.js"></script>
+  </body>
+</html>
