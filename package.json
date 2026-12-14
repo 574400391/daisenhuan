@@ -9,7 +9,9 @@
     "test": "node .test/offline.js",
     "test:play": "node .test/play.js",
     "test:balance": "node .test/balance.js",
-    "test:voyage": "node .test/voyage.js"
+    "test:voyage": "node .test/voyage.js",
+    "test:music": "node .test/music.js",
+    "test:score": "node .test/score.js"
   },
   "dependencies": {
     "three": "^0.180.0"

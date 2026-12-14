@@ -1,3 +1,5 @@
+import { createMusic } from './music.js'
+import { tracks, lengthOf } from './score.js'
 import { chart, updateChart } from './chart.js'
 import {
   decide,
@@ -62,6 +64,18 @@ function save() {
   } catch {
     saveOk = false
   }
+}
+const musicKey = 'stellar-forge.music'
+let musicSettings = { enabled: !muted }
+try {
+  musicSettings = JSON.parse(localStorage.getItem(musicKey)) ?? musicSettings
+} catch {}
+const music = createMusic(musicSettings, saveMusic)
+function saveMusic() {
+  try {
+    localStorage.setItem(musicKey, JSON.stringify(music.snapshot()))
+  } catch {}
+  if (modal === 'settings') updatePlayer()
 }
 let audio
 function sound(f = 520, d = 0.086) {
@@ -494,20 +508,65 @@ function openChart(id = selected, tip = -1) {
   show('深空航行', chart(s, id, tip), 'chart')
   updateChart(s, id, speed)
 }
+function player() {
+  return `<section class="player" aria-label="音乐播放器">
+ <div class="musicHead"><b>背景音乐</b><button class="action soft" data-act="bgm" aria-label="背景音乐"></button></div>
+ <div class="nowPlaying">
+ <div class="album" aria-hidden="true"><i></i></div>
+ <div class="song" aria-live="polite"><b></b><small></small></div>
+ <button data-act="nextSong" aria-label="下一首"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2v12l9-6zm9 0h2v12h-2z"/></svg>下一首</button>
+ </div>
+ <div class="timeline"><small id="position"></small><progress id="songProgress" aria-label="歌曲播放进度"></progress><small id="duration"></small></div>
+ <label class="volume">${icon('sound')}<input aria-label="音乐音量" id="musicVolume" type="range" min="0" max="100" step="1"><output for="musicVolume"></output></label>
+ </section>`
+}
+function updatePlayer() {
+  const { index, enabled, volume } = music.snapshot(),
+    song = music.track
+  const toggle = $('[data-act="bgm"]')
+  toggle.textContent = enabled ? '已开启' : '已关闭'
+  toggle.setAttribute('aria-pressed', String(enabled))
+  $('.player').style.setProperty('--accent', song.tint)
+  $('.player').classList.toggle('silent', !music.playing)
+  $('.song b').textContent = song.name
+  $('.song small').textContent =
+    index +
+    1 +
+    ' / ' +
+    tracks.length +
+    '　' +
+    (enabled ? (volume ? song.style : '音量为零') : '音乐关闭')
+  $('#musicVolume').value = volume
+  $('.volume output').textContent = volume + '%'
+  $('#duration').textContent = fmt(lengthOf(song)).slice(3)
+  $('#songProgress').max = lengthOf(song)
+  updateTime()
+}
+function updateTime() {
+  $('#songProgress').value = music.elapsed()
+  $('#position').textContent = fmt(music.elapsed()).slice(3)
+  $('.player').classList.toggle('silent', !music.playing)
+}
+$('#dialog').addEventListener('input', (e) => {
+  if (e.target.id === 'musicVolume') music.setVolume(e.target.valueAsNumber)
+})
 function panel(id) {
   if (id === 'map') openChart(s.sails < 36 ? -1 : nextStop(s))
   if (id === 'gate') openChart('gate')
   let { gen, used, eff } = grid(s)
-  if (id === 'settings')
+  if (id === 'settings') {
     show(
       '游戏设置',
-      line('游戏音效', action('mute', muted ? '已关闭' : '已开启', 'soft')) +
+      player() +
+        line('游戏音效', action('mute', muted ? '已关闭' : '已开启', 'soft')) +
         line('本地自动存档', saveOk ? '已启用' : '不可用') +
         action('help', '操作指南', 'soft') +
         action('save', '保存进度') +
         action('reset', '重新开始', 'warn'),
       id,
     )
+    updatePlayer()
+  }
   if (id === 'reset')
     show(
       '重新开始',
@@ -676,8 +735,16 @@ $('#overlay').onclick = (e) => {
 document.addEventListener('click', (e) => {
   let b = e.target.closest('button')
   if (!b) return
-  sound()
   let { type, speed: n, act: id } = b.dataset
+  if (id === 'nextSong') {
+    music.next()
+    return
+  }
+  if (id === 'bgm') {
+    music.toggle()
+    return
+  }
+  sound()
   if (type) {
     choose(tool === type ? '' : type)
     return
@@ -845,6 +912,7 @@ document.addEventListener('click', (e) => {
       break
     case 'mute':
       muted = !muted
+      saveMusic()
       save()
       panel('settings')
       break
@@ -1024,6 +1092,10 @@ function loop(now) {
     }
   }
   v.render(dt, s.time, s.sails, s.gate, s.charge)
+  if (modal === 'settings' && now - ui > 240) {
+    updateTime()
+    ui = now
+  }
   if (now - ui > 240 && (!modal || modal === 'chart')) {
     if (modal === 'chart') {
       if (
