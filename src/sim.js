@@ -1,9 +1,11 @@
 import { base, winds, tiles } from './planet.js'
+import { expansion, advance, cleared, objective } from './voyage.js'
 export const labels = {
   iron: '铁矿',
   copper: '铜矿',
   alloy: '合金',
   chip: '芯片',
+  fuel: '燃料',
   power: '电力',
 }
 export const types = {
@@ -44,6 +46,22 @@ export const types = {
     power: -10,
     desc: '每 5 秒消耗 2 合金和 2 芯片，发射 1 面太阳帆。',
   },
+  tide: {
+    name: '海上提炼站',
+    short: '提炼站',
+    cost: 26,
+    chip: 8,
+    power: -8,
+    desc: '在海面提取氢，每 2 秒合成 1 单位远航燃料。',
+  },
+  port: {
+    name: '星际船坞',
+    short: '船坞',
+    cost: 48,
+    chip: 18,
+    power: -12,
+    desc: '建在陆地，每级提供一个远航泊位。船只回传的信标解码后，泊位重新开放。',
+  },
   remove: { name: '拆除', desc: '点击设施拆除，全额返还建造和升级材料。' },
 }
 export const techs = [
@@ -51,12 +69,15 @@ export const techs = [
   ['超导电网', '所有风电机的发电量翻倍', 20, 2],
   ['精密制造', '熔炼炉和芯片厂的速度提升 50%', 25, 4],
   ['轨道弹射', '发射台的发射速度翻倍', 32, 6],
+  ['海水电解', '提炼站燃料产量翻倍', 85, 45],
+  ['引力导航', '所有在途船只航速增加 50%', 125, 75],
 ]
 export function fresh() {
   let buildings = { [base.id]: { type: 'hub', level: 1 } }
   winds.forEach((t) => (buildings[t.id] = { type: 'wind', level: 1 }))
   return {
     buildings,
+    ...expansion(),
     iron: 0,
     copper: 0,
     chip: 0,
@@ -69,11 +90,13 @@ export function fresh() {
   }
 }
 export const power = (b, s) =>
-  types[b.type].power *
-  b.level *
-  (b.type === 'wind' && s.tech.includes(1) ? 2 : 1)
+  b.paused || (b.type === 'launch' && s.sails >= 36)
+    ? 0
+    : types[b.type].power *
+      b.level *
+      (b.type === 'wind' && s.tech.includes(1) ? 2 : 1)
 export function grid(s) {
-  let gen = s.sails,
+  let gen = s.sails + (cleared(s, 5) ? 40 : 0),
     used = 0
   for (let b of Object.values(s.buildings)) {
     const v = power(b, s)
@@ -83,31 +106,48 @@ export function grid(s) {
   return { gen, used, eff: Math.min(1, gen / (used || 1)) }
 }
 export function rate(type, s) {
-  return (type === 'mine' && s.tech.includes(0)) ||
-    (['fab', 'forge'].includes(type) && s.tech.includes(2))
+  if (type === 'tide')
+    return (s.tech.includes(4) ? 2 : 1) * (cleared(s, 1) ? 1.5 : 1)
+  if (type === 'mine')
+    return (s.tech.includes(0) ? 1.5 : 1) * (cleared(s, 3) ? 1.5 : 1)
+  return ['fab', 'forge'].includes(type) && s.tech.includes(2)
     ? 1.5
     : type === 'launch' && s.tech.includes(3)
       ? 2
       : 1
 }
-export function tick(s, dt) {
-  s.time += dt
+export function capacity(s) {
   let g = grid(s),
-    n = { mine: 0, iron: 0, copper: 0, forge: 0, fab: 0, launch: 0 }
+    n = { iron: 0, copper: 0, forge: 0, fab: 0, launch: 0, tide: 0 }
   for (let [id, b] of Object.entries(s.buildings)) {
+    if (b.paused || (b.type === 'launch' && s.sails >= 36)) continue
     let key = b.type === 'mine' ? tiles[id].kind : b.type
     if (key in n) n[key] += b.level * g.eff * rate(b.type, s)
   }
+  return { g, n }
+}
+export function tick(s, dt) {
+  s.time += dt
+  let { n, g } = capacity(s)
+  s.fuel += (n.tide * dt) / 2
+  advance(s, dt, g)
   s.iron += n.iron * 2 * dt
   s.copper += n.copper * 2 * dt
-  let f = Math.min(n.forge * dt, s.iron / 2, s.copper)
+  // Reserve some copper and alloy for downstream consumers when supply runs low.
+  const reserve = n.fab > 0 ? Math.min(s.copper / 2, n.fab * dt) : 0
+  let f = Math.min(n.forge * dt, s.iron / 2, s.copper - reserve)
   s.iron -= f * 2
   s.copper -= f
-  s.alloy += f
-  let c = Math.min((n.fab * dt) / 2, s.copper / 2, s.alloy)
+  const output = f * (cleared(s, 0) ? 1.25 : 1)
+  s.alloy += output
+  let c = Math.min(
+    (n.fab * dt) / 2,
+    s.copper / 2,
+    output > 0 ? Math.max(output * 0.65, s.alloy - 80) : s.alloy,
+  )
   s.copper -= c * 2
   s.alloy -= c
-  s.chip += c
+  s.chip += c * (cleared(s, 2) ? 1.25 : 1)
   if (s.sails < 36 && n.launch > 0) {
     s.flight = Math.min(1, s.flight + (dt * n.launch) / 5)
     if (s.flight >= 1 && s.chip >= 2 && s.alloy >= 2) {
@@ -125,8 +165,10 @@ export function invalid(t, tool, s) {
       : t === base
         ? '指挥中心不可拆除'
         : ''
+  if (['tide', 'port'].includes(tool) && s.sails < 36) return '建成戴森环后解锁'
   if (s.buildings[t.id]) return '此处已有设施'
   if (t.n.distanceTo(base.n) < 0.19) return '指挥中心占用中'
+  if (tool === 'tide') return t.kind === 'water' ? '' : '请在海面建造提炼站'
   if (tool === 'mine')
     return ['iron', 'copper'].includes(t.kind)
       ? ''
@@ -136,6 +178,7 @@ export function invalid(t, tool, s) {
     : '请在空地或森林上建造'
 }
 export function mission(s) {
+  if (s.sails >= 36) return objective(s, grid(s))
   let b = Object.entries(s.buildings),
     has = (k) =>
       b.some(

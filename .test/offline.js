@@ -20,7 +20,7 @@ try {
   await p.goto(new URL('../星环纪元.html', import.meta.url).href)
   const act = (k) => p.click('[data-act="' + k + '"]')
   const state = () =>
-    p.evaluate(() => JSON.parse(localStorage.getItem('stellar-forge.1'))?.state)
+    p.evaluate(() => JSON.parse(localStorage.getItem('stellar-forge.2'))?.state)
   await act('tech')
   await act('research0')
   await act('close')

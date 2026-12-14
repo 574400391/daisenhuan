@@ -20,7 +20,7 @@ try {
   const tool = (k) => p.click('[data-type="' + k + '"]')
   const click = (x, y) => p.mouse.click(x, y)
   const state = () =>
-    p.evaluate(() => JSON.parse(localStorage.getItem('stellar-forge.1'))?.state)
+    p.evaluate(() => JSON.parse(localStorage.getItem('stellar-forge.2'))?.state)
   const shot = async (k) => {
     await p.waitForTimeout(540)
     await p.screenshot({ path: '.test/' + k + '.png' })

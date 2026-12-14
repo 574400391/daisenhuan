@@ -141,7 +141,7 @@ export function view() {
     windmills = []
     drones = []
     shapes = []
-    for (let [id, { type, level }] of Object.entries(buildings)) {
+    for (let [id, { type, level, paused }] of Object.entries(buildings)) {
       let t = tiles[id],
         m = model(type, level)
       m.position.copy(place(t.n, t.r + 0.01))
@@ -158,10 +158,16 @@ export function view() {
         lamp.position.y = type === 'hub' ? 0.64 : 0.57
         m.add(lamp)
       }
+      if (paused) {
+        let badge = new Batch()
+        for (let x of [-0.07, 0.07])
+          badge.box(0xff3646, x, 0.72, 0, 0.082, 0.07, 0.32)
+        m.add(badge.mesh())
+      }
       m.userData.id = t.id
       shapes.push(m)
       facilities.add(m)
-      if (type === 'hub' || type === 'wind') continue
+      if (type === 'hub' || type === 'wind' || paused) continue
       let curve = (p) =>
         place(
           t.n.clone().lerp(base.n, p).normalize(),
@@ -260,14 +266,19 @@ export function view() {
     camera.zoom = zoom
     camera.updateProjectionMatrix()
   }
-  function render(dt, elapsed, num) {
+  let jumpTime = -10
+  function warp() {
+    jumpTime = timer
+  }
+  function render(dt, elapsed, num, gate, charge) {
     timer += dt
     let g = sphere.root.visible ? sphere.root : world
     if (auto) {
       g.quaternion.slerp(auto, 1 - Math.exp(-dt * 8))
       if (g.quaternion.angleTo(auto) < 0.001) auto = null
     }
-    if (sphere.root.visible) sphere.update(timer, num)
+    if (sphere.root.visible)
+      sphere.update(timer, num, gate, charge, timer - jumpTime)
     else {
       updateOrbit(timer)
       trail.visible = timer - launchTime < 1.86
@@ -286,7 +297,12 @@ export function view() {
       for (let r of windmills) r.rotation.z = -elapsed * 1.04 + 0.2
       for (let { curve, drone, id } of drones)
         drone.position.copy(curve(0.5 + 0.5 * Math.sin(elapsed * 0.84 + id)))
+      const forward = V(0, 0, 1).applyQuaternion(
+        world.quaternion.clone().invert(),
+      )
       for (let m of targets) {
+        m.visible = m.position.dot(forward) > 1.7
+        if (!m.visible) continue
         m.material.opacity = 0.75 + 0.22 * Math.sin(timer * 4)
         m.scale.setScalar(1 + 0.06 * Math.cos(timer * 4))
       }
@@ -302,6 +318,7 @@ export function view() {
   window.addEventListener('resize', resize)
   return {
     launch,
+    warp,
     rebuild,
     resize,
     icon,

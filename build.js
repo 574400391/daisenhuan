@@ -16,12 +16,11 @@ await writeFile(
   '星环纪元.html',
   html
     .replace(
-      '<link rel="stylesheet" href="style.css" />',
+      '<link rel="stylesheet" href="style.css?v=2.0" />',
       () => '<style>' + css + '</style>',
     )
     .replace(
-      '<script src="game.js"></script>',
+      '<script src="game.js?v=2.0"></script>',
       () => '<script>' + js.replace(/<\/script/gi, '<\\/script') + '</script>',
     ),
 )
-

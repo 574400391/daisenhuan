@@ -267,12 +267,79 @@ export function dyson() {
       sails.push(m)
     }
   }
+  const tracks = root.children.slice(3)
+  const gate = new T.Group(),
+    parts = []
+  root.add(gate)
+  for (let i = 0; i < 6; i++) {
+    const section = new T.Group()
+    section.rotation.z = (i * Math.PI) / 3
+    for (let [r, w, color] of [
+      [5.56, 0.11, 0x386895],
+      [5.42, 0.03, 0x59faff],
+      [5.74, 0.036, 0xc6ebff],
+    ]) {
+      const arc = new T.Mesh(
+        new T.TorusGeometry(r, w, 8, 42, 1.01),
+        new T.MeshBasicMaterial({ color }),
+      )
+      section.add(arc)
+    }
+    const b = new Batch()
+    for (let j = 0; j < 12; j++) {
+      let a = (j * Math.PI) / 36
+      b.box(
+        j % 3 ? 0x7897b5 : 0xf29c38,
+        5.58 * Math.cos(a),
+        5.58 * Math.sin(a),
+        0,
+        j % 3 ? 0.21 : 0.54,
+        0.153,
+        0.33,
+        0,
+        0,
+        a,
+      )
+    }
+    const light = glow(0x2dfaff, 1.8)
+    light.position.set(5.58, 0, 0.2)
+    section.add(light, b.mesh())
+    gate.add(section)
+    parts.push(section)
+  }
+  const rays = new T.Group()
+  const rng = random(493)
+  for (let i = 0; i < 160; i++) {
+    let a = rng() * Math.PI * 2,
+      r = rng() * 9 + 0.4
+    const ray = new T.Mesh(
+      new T.BoxGeometry(0.022, r * 0.41, 0.03),
+      new T.MeshBasicMaterial({ color: i % 2 ? 0x78ffff : 0xffffff }),
+    )
+    ray.rotation.z = a
+    ray.position.set(-r * Math.sin(a), r * Math.cos(a), 7)
+    rays.add(ray)
+  }
+  const flash = glow(0x62edff, 30)
+  flash.position.z = 9
+  root.add(rays, flash)
   return {
     root,
-    update(t, count) {
+    update(t, count, segments, charge, jump) {
+      gate.rotation.z = t * (0.026 + charge * 0.00065)
+      parts.forEach((part, i) => {
+        part.visible = i < segments
+      })
+      rays.visible = flash.visible = jump < 2.7
+      if (rays.visible) {
+        const strength = Math.sin((Math.PI * jump) / 2.7)
+        rays.scale.setScalar(0.05 + jump * jump * 0.8)
+        flash.material.opacity = strength ** 4 * 2.2
+        gate.rotation.z += jump * jump
+      }
       star.rotation.y = t * 0.032
       sails.forEach((m, i) => (m.visible = i < count))
-      root.children.slice(3).forEach((g, i) => {
+      tracks.forEach((g, i) => {
         g.rotation.set(1.12, 0, i * 1.047 - 0.45, 'ZXY')
         g.rotateZ(t * (0.055 + i * 0.022))
       })

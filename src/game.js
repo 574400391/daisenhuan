@@ -1,3 +1,22 @@
+import { chart, updateChart } from './chart.js'
+import {
+  decide,
+  encounter,
+  expansion,
+  chapter,
+  chapters,
+  routes,
+  cleared,
+  nextStop,
+  launchRoute,
+  board,
+  decode,
+  hint,
+  assemble,
+  canDecode,
+  fleet,
+} from './voyage.js'
+import { capacity } from './sim.js'
 import { view } from './view.js'
 import { base, tiles, nearest } from './planet.js'
 import {
@@ -15,7 +34,7 @@ import {
 import { icon, resource } from './icons.js'
 const $ = (s) => document.querySelector(s),
   all = (s) => document.querySelectorAll(s)
-const slot = 'stellar-forge.1'
+const slot = 'stellar-forge.2'
 let s = fresh(),
   muted = false,
   speed = 1,
@@ -26,9 +45,11 @@ let s = fresh(),
   hover = null,
   saveOk = true
 try {
-  let data = JSON.parse(localStorage.getItem(slot))
+  let data = JSON.parse(
+    localStorage.getItem(slot) ?? localStorage.getItem('stellar-forge.1'),
+  )
   if (data?.state?.buildings[base.id]) {
-    s = data.state
+    s = { ...expansion(), ...data.state }
     muted = data.muted
   }
 } catch {
@@ -67,7 +88,18 @@ try {
   $('#load').innerHTML = '无法启动 3D 场景，请启用浏览器硬件加速并刷新。'
   throw e
 }
-const tools = Object.keys(types).slice(1)
+const tools = [
+  'mine',
+  'forge',
+  'wind',
+  'fab',
+  'launch',
+  'remove',
+  'tide',
+  'port',
+]
+let selected = -1,
+  tipCell = -1
 const img = (k) => '<img src="' + v.icon(k) + '" draggable="false">'
 const num = (n) => Math.floor(n + 1e-7).toLocaleString('en-US')
 const item = (k, n) => '<span class="item">' + resource(k) + num(n) + '</span>'
@@ -133,6 +165,7 @@ $('#speeds').innerHTML = [0, 1, 2, 4]
 $('#settings').innerHTML = icon('settings')
 $('#settings').dataset.act = 'settings'
 $('#nav').innerHTML = [
+  ['map', '星图'],
   ['tech', '科技'],
   ['star', '戴森环'],
   ['stats', '统计'],
@@ -233,6 +266,10 @@ all('[data-type]').forEach((b) => {
   b.onpointerleave = clearTip
 })
 function choose(k = '') {
+  if (['tide', 'port'].includes(k) && s.sails < 36) {
+    toast('建成戴森环后解锁')
+    return
+  }
   if (star && k) {
     toggleStar()
     refresh()
@@ -256,12 +293,14 @@ function choose(k = '') {
         ? '点击蓝色或橙色矿脉'
         : k === 'remove'
           ? '点击设施返还材料'
-          : '点击空地或森林建造') +
+          : k === 'tide'
+            ? '点击海面建造'
+            : '点击空地或森林建造') +
       '</em><button data-act="cancel">' +
       icon('close') +
       '</button>'
   }
-  v.highlight((t) => k === 'mine' && !invalid(t, k, s))
+  v.highlight((t) => (k === 'mine' || k === 'tide') && !invalid(t, k, s))
   $('#screen').classList.toggle('placing', !!k)
 }
 choose()
@@ -278,6 +317,11 @@ function toggleStar() {
   redraw()
 }
 function redraw() {
+  document.body.classList.toggle('expanded', s.sails >= 36)
+  const alert =
+    s.flights.some((f) => !f.left || encounter(f)) ||
+    (!s.homeSignal && s.sails < 36)
+  $('#nav [data-act="map"]').classList.toggle('notify', alert)
   let { used, gen, eff } = grid(s)
   for (let k in labels) {
     let el = $('#' + k + ' b')
@@ -289,17 +333,19 @@ function redraw() {
     eff < 1 ? '缺电 · ' + Math.floor(eff * 100) + '%' : '电力'
   let m = mission(s),
     done = s.sails >= 36
+  let ch = chapter(s),
+    progress = m.i === 4 ? [s.sails, 36] : m.progress
   let html =
     '<div class="taskhead">' +
     icon('flag') +
     '<b>' +
-    (done ? '任务完成' : '当前任务') +
+    chapters[ch] +
     '</b><small>0' +
-    (m.i + 1) +
-    ' / 05</small>' +
+    (ch + 1) +
+    ' / 04</small>' +
     icon('arrow') +
     '</div><h2>' +
-    (done ? '戴森环已建成' : m.title) +
+    m.title +
     '</h2>' +
     m.items
       .map(
@@ -313,12 +359,14 @@ function redraw() {
           '</div>',
       )
       .join('') +
-    (m.i === 4
-      ? '<progress max="36" value="' +
-        s.sails +
+    (progress
+      ? '<progress max="' +
+        progress[1] +
+        '" value="' +
+        progress[0] +
         '"></progress><small>' +
-        s.sails +
-        ' / 36</small>'
+        progress.join(' / ') +
+        '</small>'
       : '')
   if ($('#mission').innerHTML !== html) $('#mission').innerHTML = html
   $('#planet').innerHTML =
@@ -338,6 +386,17 @@ function redraw() {
         '<button data-act="star" id="back">' +
         icon('planet') +
         '返回星球</button><div><b></b><progress max="36"></progress><small></small></div>'
+    if (s.gate) {
+      $('#dock b').textContent = '跃迁星门　' + s.gate + ' / 6'
+      $('#dock progress').max = 6
+      $('#dock progress').value = s.gate
+      $('#dock small').textContent = s.jumped
+        ? '跃迁成功 · 开放星际委托'
+        : s.gate === 6
+          ? '充能 ' + Math.floor(s.charge) + '%'
+          : '前往星图继续安装'
+      return
+    }
     $('#dock b').textContent = '戴森环建造进度　' + s.sails + ' / 36'
     $('#dock progress').value = s.sails
     $('#dock small').textContent =
@@ -376,6 +435,10 @@ function build(t) {
     let { type, level } = s.buildings[t.id],
       def = types[type],
       refund = (level * (level + 1)) / 2
+    if (type === 'port' && fleet(s) - level < s.flights.length) {
+      toast('仍有船只占用泊位，请先解码信标')
+      return
+    }
     s.alloy += def.cost * refund
     s.chip += (def.chip || 0) * refund
     delete s.buildings[t.id]
@@ -399,7 +462,9 @@ function build(t) {
 }
 function show(title, html, id) {
   clearTip()
+  if (modal !== id) $('#dialog').scrollTop = 0
   modal = id
+  $('#dialog').classList.toggle('wide', id === 'chart')
   $('#overlay').hidden = false
   $('#dialog').innerHTML =
     '<div class="title"><h2>' +
@@ -423,7 +488,15 @@ const action = (id, label, kind = 'primary') =>
   '">' +
   label +
   '</button>'
+function openChart(id = selected, tip = -1) {
+  selected = id
+  tipCell = tip
+  show('深空航行', chart(s, id, tip), 'chart')
+  updateChart(s, id, speed)
+}
 function panel(id) {
+  if (id === 'map') openChart(s.sails < 36 ? -1 : nextStop(s))
+  if (id === 'gate') openChart('gate')
   let { gen, used, eff } = grid(s)
   if (id === 'settings')
     show(
@@ -446,7 +519,7 @@ function panel(id) {
   if (id === 'help')
     show(
       '操作指南',
-      '<p>拖动星球旋转视角，滚轮或双指缩放。点击左侧任务可定位目标，按 R 回到初始视角。</p><h3>从矿石到戴森环</h3><p>① 选择采矿机，分别点击蓝色铁矿和橙色铜矿。<br>② 在空地建熔炼炉，自动合成合金。<br>③ 建芯片厂、风电机和发射台。每发射一面太阳帆，电网增加 1 MW，集齐 36 面即可完工。</p><p>所有设施共用仓库。缺电时产线降速，点击设施可升级，拆除会返还全部建造材料。</p><p>数字键 1–6 选择工具，右键或 Esc 取消，空格暂停或继续。游戏会自动保存到本浏览器。</p>' +
+      '<p>拖动星球旋转视角，滚轮或双指缩放。点击左侧任务可定位目标，按 R 回到初始视角。</p><h3>从矿石到戴森环</h3><p>① 选择采矿机，分别点击蓝色铁矿和橙色铜矿。<br>② 在空地建熔炼炉，自动合成合金。<br>③ 建芯片厂、风电机和发射台。每发射一面太阳帆，电网增加 1 MW，集齐 36 面完成第一章。</p><h3>星际远航</h3><p>在星图解码伊甸信标领取补给。第二章解锁海上提炼站和星际船坞。派船远航，抵达后在星图点亮九格，回收泊位。收齐六份蓝图，组装星门，再用电网余电为它充能。星图打开时生产和航行继续。</p><p>所有设施共用仓库。缺电时产线降速，点击设施可升级，拆除会返还全部建造材料。</p><p>数字键 1–8 选择工具，右键或 Esc 取消，空格暂停或继续。游戏会自动保存到本浏览器。</p>' +
         action('close', '开始建造'),
       id,
     )
@@ -455,6 +528,7 @@ function panel(id) {
       '科技研发',
       '<p>研究成果对所有同类设施永久生效。</p>' +
         techs
+          .slice(0, s.sails >= 36 ? 6 : 4)
           .map(
             ([name, desc, a, c], i) =>
               '<div class="line"><div><b>' +
@@ -475,11 +549,13 @@ function panel(id) {
       id,
     )
   if (id === 'stats') {
-    let n = { iron: 0, copper: 0, forge: 0, fab: 0, launch: 0 }
-    for (let [id, b] of Object.entries(s.buildings)) {
-      let k = b.type === 'mine' ? tiles[id].kind : b.type
-      if (k in n) n[k] += b.level * rate(b.type, s) * eff
-    }
+    let { n } = capacity(s)
+    const issues = []
+    if (n.iron < n.forge) issues.push('铁矿不足，增加铁矿机')
+    if (n.copper * 2 < n.forge + n.fab) issues.push('铜矿不足，增加铜矿机')
+    if (n.forge * (cleared(s, 0) ? 1.25 : 1) <= n.fab / 2)
+      issues.push('合金偏紧，增建熔炼炉或暂停芯片厂')
+    if (eff < 1) issues.push('电力不足，增加风电机')
     show(
       '生产统计',
       line('电力负载', used + ' / ' + gen + ' MW') +
@@ -487,19 +563,24 @@ function panel(id) {
         '<h3>每分钟产能</h3>' +
         line('铁矿', num(120 * n.iron)) +
         line('铜矿', num(120 * n.copper)) +
-        line('合金', num(60 * n.forge)) +
-        line('芯片', num(30 * n.fab)) +
-        line('太阳帆', num(12 * n.launch)) +
+        line('合金', num(60 * n.forge * (cleared(s, 0) ? 1.25 : 1))) +
+        line('芯片', num(30 * n.fab * (cleared(s, 2) ? 1.25 : 1))) +
+        (s.sails < 36
+          ? line('太阳帆', num(12 * n.launch))
+          : line('燃料', num(30 * n.tide))) +
+        (issues.length
+          ? '<p class="shortage">' + issues.join('<br>') + '</p>'
+          : '') +
         '<p>按当前电力和充足原料计算。游戏暂停时生产停止。</p>',
       id,
     )
   }
   if (id === 'win')
     show(
-      '戴森环建成',
-      '<p>36 面太阳帆已在恒星轨道就位，为基地提供 36 MW 清洁电力。</p>' +
+      '第一章完成 · 戴森环建成',
+      '<p>36 面太阳帆已在恒星轨道就位，为基地提供 36 MW 清洁电力。第二章已解锁，点击左侧任务定位海面，建造提炼站和船坞。</p>' +
         line('建设用时', fmt(s.time)) +
-        action('close', '继续建设', 'soft') +
+        action('close', '进入第二章', 'soft') +
         action('visit', '查看戴森环'),
       id,
     )
@@ -526,7 +607,22 @@ function inspect(t) {
     def.desc +
     '</p>' +
     line(a > 0 ? '发电量' : '耗电量', Math.abs(a) + ' MW')
-  if (b.type === 'mine') html += line('开采矿物', labels[t.kind])
+  if (b.type === 'mine')
+    html +=
+      line('开采矿物', labels[t.kind]) +
+      '<p class="signature">感谢某位不愿透露姓名的星老板提供的精神赞助。</p>'
+  if (b.type === 'port')
+    html +=
+      line('全局泊位', s.flights.length + ' / ' + fleet(s)) +
+      action('map', '进入星图', 'soft')
+  if (['mine', 'forge', 'fab', 'tide'].includes(b.type))
+    html += action(
+      'pauseUnit' + t.id,
+      b.paused ? '恢复生产' : '暂停生产',
+      'soft',
+    )
+  if (b.type === 'launch' && s.sails >= 36)
+    html += '<p>戴森环已建成，发射台已自动停机，可拆除回收材料。</p>'
   if (b.type === 'launch')
     html += line(
       '发射进度',
@@ -536,13 +632,13 @@ function inspect(t) {
           ? '等待材料'
           : Math.floor(s.flight * 100) + '%',
     )
-  if (t !== base)
+  if (t !== base && !(b.type === 'launch' && s.sails >= 36))
     html +=
       line('基础产能倍率', b.level * rate(b.type, s) + '×') +
       (b.level < 3
         ? action('upgrade' + t.id, '升级至 Lv.' + m + '　' + cost(def, m))
         : '<p>已达到最高等级</p>')
-  else
+  else if (t === base)
     html +=
       line('设施总数', Object.keys(s.buildings).length) +
       action('stats', '查看统计')
@@ -550,6 +646,11 @@ function inspect(t) {
 }
 function missionClick() {
   let m = mission(s)
+  let target = m.items.find((x) => !x.ok)?.k
+  if (target === 'map' || target === 'gate') {
+    panel(target)
+    return
+  }
   if (m.i === 4) {
     if (!star) toggleStar()
     return
@@ -587,6 +688,114 @@ document.addEventListener('click', (e) => {
     return
   }
   if (!id) return
+  if (id.startsWith('pauseUnit')) {
+    const b = s.buildings[+id.slice(9)]
+    b.paused = !b.paused
+    close()
+    rebuild()
+    toast(b.paused ? '设施已暂停' : '设施已恢复')
+    return
+  }
+  if (id.startsWith('route')) {
+    openChart(+id.slice(5))
+    return
+  }
+  if (id.startsWith('build')) {
+    close()
+    let k = id.slice(5)
+    choose(k)
+    v.focus(nearest(base.n, (t) => !invalid(t, k, s)))
+    return
+  }
+  if (id === 'nextRoute') {
+    if (s.found.length === 6) openChart('gate')
+    else openChart(s.sails < 36 ? -1 : nextStop(s))
+    return
+  }
+  if (id === 'chartSpeed') {
+    setSpeed(speed === 4 ? 1 : speed === 2 ? 4 : speed === 1 ? 2 : lastSpeed)
+    updateChart(s, selected, speed)
+    return
+  }
+  if (id === 'salvage' || id === 'shortcut') {
+    if (decide(s, selected, id)) {
+      refresh()
+      openChart()
+      sound(750, 0.2)
+    }
+    return
+  }
+  if (id === 'send') {
+    const error = launchRoute(s, selected)
+    if (error) {
+      toast(error)
+      return
+    }
+    refresh()
+    openChart()
+    sound(880, 0.18)
+    return
+  }
+  if (id === 'hint' || id === 'again' || id.startsWith('cell')) {
+    const index = selected === 'gate' ? 6 + s.contracts : selected
+    if (!canDecode(s, index)) return
+    if (id === 'hint') {
+      openChart(selected, hint(board(s, index)))
+      return
+    }
+    if (id === 'again') {
+      delete s.boards[index]
+      openChart()
+      save()
+      return
+    }
+    const solved = decode(s, index, +id.slice(4))
+    if (solved) {
+      sound(980, 0.32)
+      toast(
+        index === -1
+          ? '收到补给 · 30 合金和 6 芯片'
+          : index >= 6
+            ? '委托交付成功'
+            : routes[index].name + ' · 信标已接入',
+      )
+    }
+    refresh()
+    openChart(solved && index === 5 ? 'gate' : selected)
+    return
+  }
+  if (id === 'assemble') {
+    if (!assemble(s)) {
+      toast('星门材料不足')
+      return
+    }
+    sound(420, 0.35)
+    refresh()
+    openChart()
+    return
+  }
+  if (id === 'jump' && s.charge >= 100 && !s.jumped) {
+    s.jumped = true
+    save()
+    close()
+    if (!star) toggleStar()
+    v.focus()
+    v.warp()
+    sound(110, 2.4)
+    setTimeout(() => {
+      if (s.jumped && !modal)
+        show(
+          '穿越星门 · 远征完成',
+          '<p>来自伊甸的第一支船队已抵达新星系。原有基地继续运转，星图已开放可重复的星际委托。</p>' +
+            line('远征用时', fmt(s.time)) +
+            line('解码星球', '6 / 6') +
+            action('gate', '查看委托') +
+            action('close', '继续建设', 'soft'),
+          'ending',
+        )
+    }, 2750)
+    return
+  }
   if (id.startsWith('research')) {
     let i = +id.slice(8),
       [, desc, a, c] = techs[i]
@@ -673,6 +882,11 @@ window.onkeydown = (e) => {
       toggleStar()
       refresh()
     }
+    return
+  }
+  if (modal === 'chart' && e.code === 'Space') {
+    e.preventDefault()
+    if (!e.repeat) setSpeed(speed ? 0 : lastSpeed)
     return
   }
   if (modal || e.repeat || e.ctrlKey || e.metaKey) return
@@ -767,13 +981,31 @@ redraw()
 function loop(now) {
   let dt = Math.max(0, Math.min(0.5, (now - last) * 0.001))
   last = now
-  if (speed && !modal && !document.hidden) {
+  if (speed && (!modal || modal === 'chart') && !document.hidden) {
+    const quiet = s.flights.filter((f) => !encounter(f))
+    let arriving = s.flights.filter((f) => f.left > 0),
+      wasCharging = s.charge < 100
     let r = dt * speed,
       prev = s.sails
     while (r > 0) {
       let step = Math.min(r, 0.1)
       tick(s, step)
       r -= step
+    }
+    if (quiet.some(encounter)) {
+      sound(512, 0.21)
+      if (modal === 'chart') openChart(selected, tipCell)
+      else toast('收到远航通讯 · 星图中可选择行动')
+      save()
+    }
+    if (
+      arriving.some((f) => f.left === 0) ||
+      (wasCharging && s.charge >= 100)
+    ) {
+      sound(760, 0.25)
+      save()
+      toast(s.charge >= 100 ? '星门已充能' : '船只已抵达 · 请在星图解码')
+      if (modal === 'chart') openChart(selected, tipCell)
     }
     if (s.sails !== prev) {
       sound(960, 0.19)
@@ -791,8 +1023,18 @@ function loop(now) {
       save()
     }
   }
-  v.render(dt, s.time, s.sails)
-  if (now - ui > 240 && !modal) {
+  v.render(dt, s.time, s.sails, s.gate, s.charge)
+  if (now - ui > 240 && (!modal || modal === 'chart')) {
+    if (modal === 'chart') {
+      if (
+        selected === 'gate' &&
+        s.jumped &&
+        canDecode(s, s.contracts + 6) &&
+        !$('#dialog .signal')
+      )
+        openChart()
+      else updateChart(s, selected, speed)
+    }
     redraw()
     ui = now
   }

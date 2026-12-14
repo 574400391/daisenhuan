@@ -7,7 +7,9 @@
     "build": "node build.js",
     "start": "node server.js",
     "test": "node .test/offline.js",
-    "test:play": "node .test/play.js"
+    "test:play": "node .test/play.js",
+    "test:balance": "node .test/balance.js",
+    "test:voyage": "node .test/voyage.js"
   },
   "dependencies": {
     "three": "^0.180.0"

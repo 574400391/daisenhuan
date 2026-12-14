@@ -1,4 +1,5 @@
 let paths = {
+  map: 'M5 7l11-3 4 10-12 6-3-13M5 7l15 7M7 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M18 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0M22 14a2 2 0 1 1-4 0 2 2 0 0 1 4 0M10 20a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   pause: 'M8 5v14M16 5v14',
   settings:
     'M9 3l.7-1h4.6l.7 2 2 .9 2-.5 2.4 4-1.5 1.8v3.6l1.5 1.8-2.4 4-2-.5-2 .9-.7 2H9.7L9 20l-2-.9-2 .5-2.4-4 1.5-1.8v-3.6L2.6 8.4l2.4-4 2 .5 2-.9Z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
@@ -32,6 +33,9 @@ export function resource(id) {
   if (id === 'power')
     inner =
       '<path fill="#ffcc45" d="M17 1 4 17h9l-2 12 15-18H16l4-10Z"/><path fill="#ffeb98" d="M17 1 4 17l11-5Z"/>'
+  else if (id === 'fuel')
+    inner =
+      '<path fill="#a57aff" d="M15 1Q-8 28 15 29Q38 28 15 1"/><path fill="#6949cd" d="M15 1Q38 28 15 29Z"/><path stroke="#f4e2ff" stroke-width="3" stroke-linecap="round" d="M11 14l-2 5"/>'
   else if (id === 'alloy')
     inner =
       '<path fill="#d3e7f7" d="M2 14 16 5l10 2 3 9-15 10-12-3Z"/><path fill="#627994" d="M14 17 26 7l3 9-15 10Z"/><path fill="#93aec5" d="M2 14l12 3v9L2 23Z"/><path fill="#fff" d="M2 14l12 1L26 7 14 18Z"/>'

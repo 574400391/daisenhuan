@@ -169,6 +169,35 @@ export function model(type, level = 1) {
     stack(white, 0.53, 0.06, 0.56, 0.59)
     box(white, 0, 0.815, 0, 0.13, 0.12, 0.22)
     box(orange, 0, 0.82, -0.1, 0.128, 0.116, 0.05)
+  } else if (type === 'tide') {
+    stack(white, 0.162, 0.29, 0.095, 0.83)
+    stack(0x972efa, 0.222, 0.242, 0.05)
+    stack(dark, 0.265, 0.26, 0.05)
+    stack(0xb080ff, 0.41, 0.112, 0.3, 0.74)
+    stack(white, 0.572, 0.132, 0.073, 0.72)
+    stack(cyan, 0.643, 0.06, 0.085)
+    for (let j = 0; j < 6; j++) {
+      let a = (j * Math.PI) / 3,
+        x = Math.sin(a),
+        z = Math.cos(a)
+      box(steel, x * 0.188, 0.385, z * 0.188, 0.071, 0.252, 0.08, -0.21, a)
+      box(0xd9aaff, x * 0.2, 0.39, z * 0.2, 0.073, 0.1, 0.089, -0.21, a)
+      box(white, x * 0.29, 0.073, z * 0.29, 0.132, 0.145, 0.15, 0, a)
+    }
+  } else if (type === 'port') {
+    stack(steel, 0.17, 0.265, 0.12, 0.9)
+    stack(cyan, 0.241, 0.233, 0.036)
+    stack(black, 0.273, 0.218, 0.04)
+    for (let j of [-1, 1]) {
+      box(white, j * 0.215, 0.346, 0, 0.099, 0.36, 0.36)
+      box(dark, j * 0.22, 0.52, 0, 0.116, 0.055, 0.382)
+      box(orange, j * 0.217, 0.564, 0.086, 0.105, 0.054, 0.186)
+      box(cyan, j * 0.217, 0.569, -0.096, 0.1, 0.045, 0.136)
+      box(orange, j * 0.076, 0.42, 0, 0.065, 0.233, 0.096, 0, 0, j * 0.24)
+    }
+    stack(white, 0.484, 0.076, 0.34, 1)
+    stack(blue, 0.725, 0.076, 0.153, 0)
+    stack(dark, 0.615, 0.078, 0.054)
   } else if (type === 'mine') {
     stack(steel, 0.18, 0.225, 0.13)
     stack(orange, 0.29, 0.206, 0.129, 0.82)
