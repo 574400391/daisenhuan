@@ -20,6 +20,8 @@ import {
 } from './voyage.js'
 import { capacity } from './sim.js'
 import { view } from './view.js'
+import { handheld } from './viewport.js'
+import { flatView } from './flat.js'
 import { base, tiles, nearest } from './planet.js'
 import {
   types,
@@ -99,8 +101,11 @@ let v
 try {
   v = view()
 } catch (e) {
-  $('#load').innerHTML = '无法启动 3D 场景，请启用浏览器硬件加速并刷新。'
-  throw e
+  console.warn('3D rendering unavailable. Using Canvas.', e)
+  const canvas = $('#screen')
+  canvas.replaceWith(canvas.cloneNode())
+  v = flatView()
+  document.body.classList.add('lite')
 }
 const tools = [
   'mine',
@@ -310,7 +315,9 @@ function choose(k = '') {
           : k === 'tide'
             ? '点击海面建造'
             : '点击空地或森林建造') +
-      '</em><button data-act="cancel">' +
+      '</em><button data-act="toolInfo" aria-label="设施说明">' +
+      icon('help') +
+      '</button><button data-act="cancel" aria-label="取消建造">' +
       icon('close') +
       '</button>'
   }
@@ -339,7 +346,11 @@ function redraw() {
   let { used, gen, eff } = grid(s)
   for (let k in labels) {
     let el = $('#' + k + ' b')
-    let text = k === 'power' ? used + ' / ' + gen + ' MW' : num(s[k])
+    const amount = (n) =>
+      innerWidth <= 920 && n >= 10000
+        ? Math.floor(n / 1000) / 10 + '万'
+        : num(n)
+    let text = k === 'power' ? used + ' / ' + gen + ' MW' : amount(s[k])
     if (el.textContent !== text) el.textContent = text
   }
   $('#power').classList.toggle('danger', eff < 1)
@@ -551,6 +562,8 @@ $('#dialog').addEventListener('input', (e) => {
   if (e.target.id === 'musicVolume') music.setVolume(e.target.valueAsNumber)
 })
 function panel(id) {
+  if (id === 'toolInfo' && tool)
+    show('设施说明', toolInfo(tool) + action('close', '知道了'), id)
   if (id === 'map') openChart(s.sails < 36 ? -1 : nextStop(s))
   if (id === 'gate') openChart('gate')
   let { gen, used, eff } = grid(s)
@@ -558,6 +571,9 @@ function panel(id) {
     show(
       '游戏设置',
       player() +
+        (document.body.classList.contains('lite')
+          ? line('画面模式', '轻量模式')
+          : '') +
         line('游戏音效', action('mute', muted ? '已关闭' : '已开启', 'soft')) +
         line('本地自动存档', saveOk ? '已启用' : '不可用') +
         action('help', '操作指南', 'soft') +
@@ -578,7 +594,7 @@ function panel(id) {
   if (id === 'help')
     show(
       '操作指南',
-      '<p>拖动星球旋转视角，滚轮或双指缩放。点击左侧任务可定位目标，按 R 回到初始视角。</p><h3>从矿石到戴森环</h3><p>① 选择采矿机，分别点击蓝色铁矿和橙色铜矿。<br>② 在空地建熔炼炉，自动合成合金。<br>③ 建芯片厂、风电机和发射台。每发射一面太阳帆，电网增加 1 MW，集齐 36 面完成第一章。</p><h3>星际远航</h3><p>在星图解码伊甸信标领取补给。第二章解锁海上提炼站和星际船坞。派船远航，抵达后在星图点亮九格，回收泊位。收齐六份蓝图，组装星门，再用电网余电为它充能。星图打开时生产和航行继续。</p><p>所有设施共用仓库。缺电时产线降速，点击设施可升级，拆除会返还全部建造材料。</p><p>数字键 1–8 选择工具，右键或 Esc 取消，空格暂停或继续。游戏会自动保存到本浏览器。</p>' +
+      '<p>单指拖动旋转星球，双指捏合或使用滚轮缩放。点击任务卡定位建造位置。选中建筑后，点问号查看说明，点 × 取消。</p><h3>从矿石到戴森环</h3><p>① 选择采矿机，分别点击蓝色铁矿和橙色铜矿。<br>② 在空地建熔炼炉，自动合成合金。<br>③ 建芯片厂、风电机和发射台。每发射一面太阳帆，电网增加 1 MW，集齐 36 面完成第一章。</p><h3>星际远航</h3><p>在星图解码伊甸信标领取补给。第二章解锁海上提炼站和星际船坞。派船远航，抵达后在星图点亮九格，回收泊位。收齐六份蓝图，组装星门，再用电网余电为它充能。星图打开时生产和航行继续。</p><p>所有设施共用仓库。缺电时产线降速，点击设施可升级，拆除会返还全部建造材料。</p><p>数字键 1–8 选择工具，右键或 Esc 取消，空格暂停或继续。游戏会自动保存到本浏览器。</p>' +
         action('close', '开始建造'),
       id,
     )
@@ -728,6 +744,41 @@ function missionClick() {
     v.focus(nearest(base.n, (t) => !invalid(t, k, s)))
   }
 }
+// Touch browsers may suppress the synthetic click immediately after a pinch.
+// Dispatch a single activation for stationary HUD taps. Scrollable dialogs
+// retain native click/scroll behavior.
+let tapTarget
+$('#hud').addEventListener(
+  'touchstart',
+  (e) => {
+    const button = e.target.closest('button')
+    const t = e.changedTouches[0]
+    tapTarget =
+      button && e.touches.length === 1
+        ? { button, id: t.identifier, x: t.clientX, y: t.clientY }
+        : null
+  },
+  { passive: true },
+)
+$('#hud').addEventListener('touchcancel', () => {
+  tapTarget = null
+})
+$('#hud').addEventListener(
+  'touchend',
+  (e) => {
+    const t = e.changedTouches[0],
+      tap = tapTarget
+    tapTarget = null
+    if (!tap || tap.id !== t.identifier || !e.cancelable) return
+    e.preventDefault()
+    if (
+      Math.hypot(tap.x - t.clientX, tap.y - t.clientY) < 12 &&
+      tap.button.isConnected
+    )
+      tap.button.click()
+  },
+  { passive: false },
+)
 $('#mission').onclick = missionClick
 $('#overlay').onclick = (e) => {
   if (e.target === $('#overlay')) close()
@@ -755,6 +806,12 @@ document.addEventListener('click', (e) => {
     return
   }
   if (!id) return
+  if (id.startsWith('demolish-') && modal === 'demolish' && tool === 'remove') {
+    close()
+    build(tiles[Number(id.slice(9))])
+    choose()
+    return
+  }
   if (id.startsWith('pauseUnit')) {
     const b = s.buildings[+id.slice(9)]
     b.paused = !b.paused
@@ -985,6 +1042,7 @@ screen.onwheel = (e) => {
 }
 screen.onpointerdown = (e) => {
   if (e.button !== 0) return
+  if (modal) return
   screen.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   moved = pointers.size > 1
@@ -995,6 +1053,7 @@ screen.onpointermove = (e) => {
     y = e.clientY,
     p = pointers.get(e.pointerId)
   if (p) {
+    if (pointers.size > 2) return
     if (pointers.size === 2) {
       let d = gap()
       p.x = x
@@ -1002,7 +1061,11 @@ screen.onpointermove = (e) => {
       if (d > 1) v.magnify(gap() / d)
       return
     }
-    if (!moved && Math.hypot(p.x - x, p.y - y) < 4) return
+    if (
+      !moved &&
+      Math.hypot(p.x - x, p.y - y) < (e.pointerType === 'touch' ? 9 : 4)
+    )
+      return
     moved = true
     v.turn(x - p.x, y - p.y)
     p.x = x
@@ -1032,11 +1095,30 @@ screen.onpointermove = (e) => {
   else $('#tip').style.display = 'none'
 }
 screen.onpointerleave = clearTip
-screen.onpointercancel = (e) => pointers.delete(e.pointerId)
+screen.onpointercancel = screen.onlostpointercapture = (e) =>
+  pointers.delete(e.pointerId)
+window.addEventListener('blur', () => pointers.clear())
+window.addEventListener('resize', () => {
+  pointers.clear()
+  clearTip()
+})
 screen.onpointerup = (e) => {
-  if (!pointers.delete(e.pointerId) || moved || star) return
+  if (!pointers.delete(e.pointerId) || moved || star || modal) return
   let t = v.pick(e.clientX, e.clientY, !tool || tool === 'remove')
-  if (t) tool ? build(t) : inspect(t)
+  if (!t) return
+  if (e.pointerType === 'touch' && tool === 'remove' && !invalid(t, tool, s)) {
+    const b = s.buildings[t.id],
+      def = types[b.type]
+    show(
+      '拆除' + def.name + '？',
+      line('返还材料', cost(def, (b.level * (b.level + 1)) / 2)) +
+        action('close', '取消', 'soft') +
+        action('demolish-' + t.id, '确认拆除', 'warn'),
+      'demolish',
+    )
+    return
+  }
+  tool ? build(t) : inspect(t)
 }
 window.addEventListener('pagehide', save)
 document.addEventListener('visibilitychange', () => {
@@ -1044,6 +1126,7 @@ document.addEventListener('visibilitychange', () => {
 })
 setInterval(save, 5000)
 let last = performance.now(),
+  lastFrame = 0,
   ui = 0
 redraw()
 function loop(now) {
@@ -1091,7 +1174,16 @@ function loop(now) {
       save()
     }
   }
-  v.render(dt, s.time, s.sails, s.gate, s.charge)
+  if (!document.hidden && (!handheld.matches || now - lastFrame >= 1000 / 32)) {
+    v.render(
+      Math.min(0.5, (now - lastFrame) / 1000),
+      s.time,
+      s.sails,
+      s.gate,
+      s.charge,
+    )
+    lastFrame = now
+  }
   if (modal === 'settings' && now - ui > 240) {
     updateTime()
     ui = now

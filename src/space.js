@@ -2,8 +2,9 @@ import * as T from 'three'
 import { V, Batch, random } from './models.js'
 export function space(canvas) {
   let rand = random(77),
-    w = 1800,
-    h = 1100
+    mobile = matchMedia('(pointer: coarse)').matches,
+    w = mobile ? 960 : 1800,
+    h = mobile ? 900 : 1100
   canvas.width = w
   canvas.height = h
   let c = canvas.getContext('2d'),

@@ -742,212 +742,6 @@ progress {
     width: 35px;
   }
 }
-@media (max-width: 700px) {
-  :root {
-    --pad: 10px;
-  }
-  .brand {
-    display: flex;
-    font-size: 15px;
-  }
-  .brand svg {
-    height: 34px;
-    width: 34px;
-  }
-  .brand small {
-    font-size: 7px;
-  }
-  .speeds {
-    padding: 3px;
-  }
-  .speeds button {
-    height: 28px;
-    width: 31px;
-  }
-  #settings {
-    height: 35px;
-    width: 35px;
-  }
-  .bar {
-    top: 45px;
-    width: 100%;
-    padding: 0;
-    height: 48px;
-    justify-content: space-evenly;
-  }
-  .resource {
-    min-width: 0;
-    padding: 0 5px;
-    gap: 4px;
-  }
-  .resource:last-child {
-    min-width: 0;
-  }
-  .resource b,
-  #power b {
-    font-size: 12px;
-  }
-  .resource small {
-    font-size: 10px;
-  }
-  .resource .resicon {
-    width: 18px;
-  }
-  .mission {
-    top: 113px;
-    width: 182px;
-    padding: 10px 12px;
-  }
-  .taskhead b,
-  .task {
-    font-size: 11px;
-  }
-  .task {
-    margin-top: 6px;
-  }
-  .mission h2 {
-    font-size: 14px;
-    margin: 7px 0;
-  }
-  .mission:before {
-    top: 10px;
-  }
-  #nav {
-    gap: 6px;
-    top: 120px;
-    transform: none;
-  }
-  #nav button {
-    width: 42px;
-    height: 47px;
-    font-size: 10px;
-  }
-  #nav .ico {
-    width: 18px;
-    height: 18px;
-  }
-  #dock {
-    bottom: max(10px, env(safe-area-inset-bottom));
-    padding: 5px;
-    gap: 3px;
-    width: 97vw;
-  }
-  #dock button[data-type] {
-    width: auto !important;
-    flex: 1;
-    height: 66px;
-    font-size: 11px;
-  }
-  #dock img {
-    width: 44px;
-    height: 42px;
-  }
-  #dock [data-type='remove'] .ico {
-    height: 42px;
-    width: 19px;
-  }
-  kbd {
-    display: none;
-  }
-  #planet,
-  #zoom {
-    bottom: 108px;
-  }
-  #planet b {
-    font-size: 12px;
-  }
-  #planet small {
-    font-size: 10px;
-    margin-top: 2px;
-  }
-  #zoom {
-    gap: 4px;
-  }
-  #zoom .square {
-    width: 31px;
-    height: 32px;
-  }
-  #place {
-    bottom: 158px;
-    font-size: 11px;
-    gap: 4px;
-    padding: 6px;
-  }
-  #toast {
-    top: 32%;
-    font-size: 12px;
-  }
-  .starview #dock {
-    justify-content: center;
-    gap: 14px;
-    font-size: 12px;
-  }
-}
-@media (max-height: 580px) and (orientation: landscape) {
-  .brand,
-  #planet {
-    display: none;
-  }
-  .bar {
-    top: 0;
-    left: 0;
-    transform: none;
-    height: 42px;
-  }
-  .resource {
-    min-width: 64px;
-  }
-  .resource small {
-    font-size: 10px;
-  }
-  .resource b {
-    font-size: 12px;
-  }
-  .mission {
-    top: 66px;
-    transform: scale(0.78);
-    transform-origin: left top;
-  }
-  #nav {
-    top: 58px;
-    transform: none;
-    gap: 4px;
-  }
-  #nav button {
-    height: 46px;
-  }
-  #zoom {
-    bottom: 10px;
-    flex-direction: row;
-  }
-  #zoom div {
-    flex-direction: row;
-  }
-  #zoom .square {
-    width: 26px;
-    height: 30px;
-  }
-  #dock {
-    bottom: 4px;
-    padding: 3px;
-  }
-  #dock button[data-type] {
-    width: 60px;
-    height: 54px;
-    font-size: 11px;
-  }
-  #dock img,
-  #dock [data-type='remove'] .ico {
-    height: 32px;
-  }
-  #place {
-    bottom: 70px;
-  }
-  kbd {
-    display: none;
-  }
-}
-
 /* Voyage */
 body:not(.expanded) :is(#fuel, [data-type='tide'], [data-type='port']) {
   display: none !important;
@@ -1307,32 +1101,6 @@ body:not(.expanded) :is(#fuel, [data-type='tide'], [data-type='port']) {
   }
 }
 @media (max-width: 700px) {
-  .expanded .resource,
-  .expanded .resource:last-child {
-    min-width: 0;
-    padding: 0 3px;
-    gap: 3px;
-  }
-  .expanded .resource b,
-  .expanded #power b {
-    font-size: 11px;
-  }
-  .expanded .resource .resicon {
-    width: 14px;
-  }
-  .expanded #dock [data-type] {
-    min-width: 0;
-    font-size: 10px;
-  }
-  .expanded #dock img {
-    width: min(10vw, 44px);
-  }
-  .expanded #dock [data-type='remove'] {
-    margin-left: 1px !important;
-  }
-  .expanded #dock [data-type='remove']:before {
-    display: none;
-  }
   #dialog.wide {
     padding: 14px;
     max-height: 94dvh;
@@ -1387,27 +1155,6 @@ body:not(.expanded) :is(#fuel, [data-type='tide'], [data-type='port']) {
     margin-bottom: 10px;
   }
 }
-@media (max-width: 390px) {
-  .expanded .resource .resicon {
-    display: none;
-  }
-  .expanded .resource b {
-    font-size: 10px;
-  }
-}
-@media (max-height: 580px) and (orientation: landscape) {
-  .expanded #dock [data-type] {
-    width: 50px;
-    font-size: 10px;
-  }
-  #nav button {
-    height: 39px;
-  }
-  #nav {
-    gap: 3px;
-  }
-}
-
 .chartSpeed {
   color: var(--cyan);
   border: 1px solid var(--border);
@@ -1639,5 +1386,694 @@ body:not(.expanded) :is(#fuel, [data-type='tide'], [data-type='port']) {
 @media (prefers-reduced-motion: reduce) {
   .album i {
     animation: none;
+  }
+}
+
+/* Mobile game surface */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  -webkit-text-size-adjust: 100%;
+}
+html,
+body {
+  overscroll-behavior: none;
+}
+body {
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#screen,
+#dock {
+  -webkit-touch-callout: none;
+}
+#hud #playArea {
+  display: none;
+  pointer-events: none;
+}
+#hud,
+.controls {
+  touch-action: manipulation;
+}
+#hud {
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  width: auto;
+  height: auto;
+}
+#overlay {
+  padding: calc(var(--safe-top) + 8px) calc(var(--safe-right) + 6px)
+    calc(var(--safe-bottom) + 8px) calc(var(--safe-left) + 6px);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+#dialog,
+#dialog.wide {
+  max-width: 100%;
+  max-height: 100%;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#dialog .title button {
+  width: 40px;
+  height: 40px;
+  margin: -7px -7px -7px 0;
+}
+#place [data-act='toolInfo'] {
+  display: none;
+}
+.controls {
+  margin-left: auto;
+}
+@media (pointer: coarse), (max-width: 920px), (max-height: 580px) {
+  #dialog .title {
+    position: sticky;
+    top: -1px;
+    background: #0b1b2f;
+    z-index: 3;
+    box-shadow: 0 -26px 0 0 #0b1b2f;
+    padding: 8px 0;
+    margin-bottom: 10px;
+  }
+  #dialog {
+    scrollbar-width: thin;
+    scroll-padding-top: 57px;
+  }
+  #dialog .action,
+  #dialog .chartSpeed,
+  .signal button {
+    min-height: 40px;
+  }
+  #hud #toast {
+    max-width: calc(100% - 24px);
+    white-space: normal;
+    width: max-content;
+    text-align: center;
+    top: 46%;
+    font-size: 13px;
+  }
+  #hud #place {
+    padding: 2px 6px;
+    gap: 5px;
+    min-height: 42px;
+    font-size: 12px;
+    max-width: 100%;
+  }
+  #place button {
+    height: 38px;
+    min-width: 36px;
+  }
+  #place [data-act='toolInfo'] {
+    display: inline-flex;
+    color: var(--cyan);
+  }
+  #place .ico {
+    width: 20px;
+    height: 20px;
+  }
+  #place .item + .item {
+    margin-left: 0;
+  }
+  #place em {
+    white-space: normal;
+  }
+  #hud #dock [data-type='remove'] {
+    margin-left: 0 !important;
+  }
+  #dock [data-type='remove']:before,
+  kbd {
+    display: none;
+  }
+  #zoom div button + button {
+    border-top: none;
+    border-left: 1px solid var(--border);
+  }
+  .resource small {
+    white-space: nowrap;
+  }
+  #dialog.wide .chartTabs .action {
+    margin: 0;
+  }
+}
+@media (max-width: 920px) and (orientation: portrait), (max-width: 540px) {
+  :root {
+    --pad: clamp(7px, 2.35vw, 14px);
+    --tray: clamp(68px, 9.7vh, 90px);
+    --section: 110px;
+    --nav-height: 104px;
+  }
+  #hud header {
+    top: 6px;
+    height: 42px;
+  }
+  .brand {
+    display: flex;
+    gap: 6px;
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+  .brand svg {
+    width: 34px;
+    height: 34px;
+  }
+  .brand small {
+    font-size: 7px;
+    letter-spacing: 1.25px;
+  }
+  .controls {
+    gap: 6px;
+  }
+  .speeds {
+    padding: 2px;
+  }
+  .speeds button {
+    width: clamp(31px, 9.2vw, 42px);
+    height: 36px;
+    font-size: 14px;
+  }
+  #settings {
+    height: 41px;
+    width: 41px;
+  }
+  #resources.bar {
+    top: 49px;
+    width: 100%;
+    height: 48px;
+    justify-content: space-evenly;
+    padding: 0 2px;
+    left: 0;
+    transform: none;
+  }
+  #resources .resource {
+    padding: 0 3px;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+    justify-content: center;
+  }
+  #resources .resource:last-child {
+    flex: 1.65;
+  }
+  #resources .resource + .resource:before {
+    left: 0;
+  }
+  #resources .resource b {
+    font-size: clamp(11px, 3.1vw, 15px);
+  }
+  #resources .resource small {
+    font-size: 11px;
+  }
+  #resources .resicon {
+    width: clamp(15px, 4.4vw, 24px);
+    height: 22px;
+  }
+  #hud .mission {
+    top: var(--section);
+    width: calc(58% - var(--pad) - 4px);
+    height: var(--nav-height);
+    padding: 7px 12px;
+  }
+  .taskhead {
+    gap: 5px;
+  }
+  .taskhead b,
+  .taskhead small {
+    font-size: 11px;
+  }
+  .mission:before {
+    top: 11px;
+  }
+  .mission h2 {
+    font-size: 15px;
+    line-height: 1.3;
+    margin: 6px 0;
+  }
+  .task {
+    font-size: 12px;
+    margin-top: 4px;
+    gap: 6px;
+    line-height: 1.3;
+  }
+  .task i {
+    flex-shrink: 0;
+  }
+  .mission progress {
+    display: inline-block;
+    width: 62%;
+    margin: 6px 8px 0 0;
+    vertical-align: middle;
+  }
+  .mission > small {
+    font-size: 10px;
+  }
+  #nav {
+    top: var(--section);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    transform: none;
+    width: calc(42% - var(--pad) - 4px);
+    height: var(--nav-height);
+  }
+  #nav button {
+    width: 100%;
+    height: 100%;
+    font-size: 12px;
+    gap: 4px;
+    flex-direction: row;
+  }
+  #nav .ico {
+    width: 18px;
+    height: 18px;
+  }
+  #nav .notify:after {
+    right: 6px;
+    top: 5px;
+    width: 6px;
+    height: 6px;
+  }
+  #hud #playArea {
+    display: block;
+    inset: calc(var(--section) + var(--nav-height)) 0 calc(var(--tray) + 62px);
+  }
+  #hud #dock {
+    width: calc(100% - 2 * var(--pad));
+    bottom: 7px;
+    height: var(--tray);
+    padding: 4px;
+    gap: 3px;
+  }
+  #hud #dock button[data-type] {
+    height: 100%;
+    width: auto !important;
+    min-width: 0;
+    flex: 1;
+    font-size: clamp(11px, 2.95vw, 14px);
+    white-space: nowrap;
+  }
+  #hud #dock img,
+  #hud #dock [data-type='remove'] .ico {
+    height: calc(var(--tray) - 34px);
+    width: 100%;
+    max-width: 58px;
+  }
+  #hud #dock [data-type='remove'] .ico {
+    width: 20px;
+  }
+  .expanded #hud #dock button[data-type] {
+    font-size: clamp(10px, 2.7vw, 14px);
+  }
+  #hud.starview #dock,
+  .starview #hud #dock {
+    justify-content: center;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .starview #dock progress {
+    margin: 5px 0;
+  }
+  #planet,
+  #zoom,
+  #hud #place {
+    bottom: calc(var(--tray) + 14px);
+  }
+  #planet {
+    display: block;
+  }
+  #planet b {
+    font-size: 14px;
+  }
+  #planet small {
+    font-size: 11px;
+    margin-top: 3px;
+  }
+  #planet small,
+  #planet div {
+    gap: 5px;
+  }
+  #planet div svg {
+    width: 20px;
+    height: 20px;
+  }
+  #zoom {
+    flex-direction: row;
+    gap: 5px;
+  }
+  #zoom div {
+    flex-direction: row;
+  }
+  #zoom .square {
+    width: clamp(37px, 10.7vw, 46px);
+    height: 42px;
+  }
+  #hud #place {
+    width: calc(100% - 2 * var(--pad));
+    justify-content: center;
+    gap: 6px;
+  }
+  #place:not([hidden]) ~ :is(#planet, #zoom) {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .expanded #resources .resource .resicon {
+    display: none;
+  }
+  .expanded #resources .resource b {
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  .brand small,
+  .expanded .brand small {
+    display: none;
+  }
+  .brand,
+  .expanded .brand {
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  #resources .resicon {
+    display: none;
+  }
+  #hud .mission {
+    padding: 6px 8px;
+  }
+  .task,
+  .taskhead b,
+  .taskhead small {
+    font-size: 10.5px;
+  }
+  #nav button {
+    font-size: 11px;
+    gap: 2px;
+    flex-direction: column;
+  }
+  #hud #place {
+    font-size: 11px;
+    gap: 3px;
+  }
+  #hud #dock {
+    gap: 1px;
+    padding: 3px;
+  }
+  #place .item {
+    gap: 2px;
+  }
+}
+@media (max-height: 720px) and (orientation: portrait) {
+  :root {
+    --section: 100px;
+    --nav-height: 90px;
+    --tray: 65px;
+  }
+  #resources.bar {
+    height: 41px;
+  }
+  #hud .mission h2 {
+    font-size: 14px;
+    margin: 4px 0;
+  }
+  .task {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) and (min-width: 541px),
+  (orientation: landscape) and (max-width: 920px) and (min-width: 541px) {
+  :root {
+    --pad: 8px;
+    --top-bar: 45px;
+    --tray: clamp(56px, 15vh, 76px);
+  }
+  #hud header {
+    top: 5px;
+    height: var(--top-bar);
+    display: flex;
+    gap: 6px;
+  }
+  .brand,
+  #planet {
+    display: none;
+  }
+  #resources.bar {
+    position: static;
+    transform: none;
+    flex: 1;
+    max-width: 625px;
+    min-width: 0;
+    justify-content: space-around;
+    height: 100%;
+    padding: 0;
+  }
+  #resources .resource {
+    min-width: 0;
+    padding: 0 5px;
+    gap: 4px;
+    flex: 1;
+    justify-content: center;
+  }
+  #resources .resource:last-child {
+    flex: 1.65;
+  }
+  #resources .resource b {
+    font-size: 12px;
+  }
+  .resource small {
+    font-size: 10px;
+  }
+  #resources .resicon {
+    width: 18px;
+  }
+  .controls {
+    gap: 5px;
+  }
+  .speeds {
+    padding: 2px;
+  }
+  .speeds button {
+    height: 36px;
+    width: clamp(32px, 4.9vw, 43px);
+    font-size: 14px;
+  }
+  #settings {
+    height: 41px;
+    width: 41px;
+  }
+  #hud #playArea {
+    display: block;
+    inset: calc(var(--top-bar) + 6px) 55px calc(var(--tray) + 6px)
+      min(18%, 147px);
+  }
+  #hud .mission {
+    width: clamp(146px, 23vw, 204px);
+    padding: 9px 10px;
+    top: calc(var(--top-bar) + 12px);
+    transform: none;
+  }
+  .mission h2 {
+    font-size: 14px;
+    margin: 5px 0;
+  }
+  .mission:before {
+    top: 10px;
+  }
+  .taskhead {
+    gap: 4px;
+  }
+  .task,
+  .taskhead b,
+  .taskhead small {
+    font-size: 11px;
+  }
+  .task {
+    margin-top: 4px;
+    gap: 5px;
+  }
+  .mission progress {
+    margin: 6px 0 1px;
+  }
+  #nav {
+    top: calc(var(--top-bar) + 10px);
+    transform: none;
+    gap: 4px;
+  }
+  #nav button {
+    height: clamp(40px, 12.6vh, 62px);
+    width: 48px;
+    font-size: 11px;
+    gap: 1px;
+  }
+  #nav .ico {
+    width: 18px;
+    height: 18px;
+  }
+  #zoom {
+    bottom: calc(var(--tray) + 10px);
+    left: var(--pad);
+    right: auto;
+    flex-direction: row;
+    gap: 4px;
+  }
+  #zoom div {
+    flex-direction: row;
+  }
+  #zoom .square {
+    width: clamp(34px, 4.5vw, 40px);
+    height: 38px;
+  }
+  #hud #dock {
+    bottom: 4px;
+    gap: 4px;
+    padding: 4px;
+    height: var(--tray);
+    max-width: 100%;
+  }
+  #hud #dock button[data-type] {
+    width: clamp(55px, 8.8vw, 85px) !important;
+    min-width: 0;
+    height: 100%;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  #hud #dock img,
+  #hud #dock [data-type='remove'] .ico {
+    height: calc(var(--tray) - 28px);
+    width: 100%;
+  }
+  #hud #dock [data-type='remove'] .ico {
+    width: 20px;
+  }
+  #hud #place {
+    left: var(--pad);
+    bottom: calc(var(--tray) + 10px);
+    transform: none;
+    width: clamp(145px, 24vw, 204px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    justify-content: center;
+  }
+  #place em {
+    display: none;
+  }
+  #place:not([hidden]) ~ #zoom {
+    display: none;
+  }
+  #place button {
+    width: 38px;
+  }
+  .starview #hud #dock {
+    gap: 12px;
+    font-size: 12px;
+  }
+  .starview #dock progress {
+    margin: 3px 0;
+  }
+}
+@media (orientation: landscape) and (max-width: 730px) {
+  #resources .resource .resicon {
+    display: none;
+  }
+  #resources .resource b {
+    font-size: 11px;
+  }
+  #resources .resource {
+    padding: 0 2px;
+  }
+}
+@media (orientation: landscape) and (max-height: 360px) and (min-width: 541px) {
+  :root {
+    --top-bar: 40px;
+  }
+  #nav button {
+    height: 36px;
+    flex-direction: row;
+    width: 60px;
+    font-size: 10px;
+  }
+  #nav .ico {
+    width: 15px;
+  }
+  #nav .notify:after {
+    right: 2px;
+    top: 3px;
+  }
+  #hud #place {
+    font-size: 10px;
+    gap: 2px;
+  }
+  #place button {
+    min-width: 30px;
+    width: 30px;
+    height: 32px;
+  }
+  #place .item {
+    gap: 1px;
+  }
+  #place .resicon {
+    width: 14px;
+  }
+  #hud .mission {
+    padding: 6px 9px;
+  }
+}
+
+#screen,
+#space {
+  touch-action: none;
+}
+@media (max-width: 920px), (max-height: 580px) {
+  .mission .taskhead {
+    white-space: nowrap;
+    gap: 3px;
+  }
+  .mission .taskhead small {
+    letter-spacing: 0;
+  }
+  #space {
+    object-fit: cover;
+  }
+  #hud #toast {
+    top: calc(100% - var(--tray, 97px) - 112px);
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  #hud:has(+ #overlay:not([hidden])) #toast {
+    top: 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) {
+  #hud #toast {
+    top: calc(100% - var(--tray) - 42px);
+  }
+  #dialog.wide {
+    padding: 10px 16px;
+  }
+  #dialog.wide .chartBody {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+  }
+  #dialog.wide .starmap {
+    min-height: 210px;
+  }
+  #dialog .title {
+    margin-bottom: 5px;
+  }
+  #dialog .title h2 {
+    font-size: 17px;
+  }
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  #hud .mission {
+    width: 150px;
+  }
+  #hud #place {
+    width: 154px;
+  }
+  .mission .taskhead .ico:last-child {
+    display: none;
   }
 }

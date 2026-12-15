@@ -4,16 +4,20 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
+    <meta name="theme-color" content="#050e20" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>星环纪元 · Stellar Forge</title>
-    <link rel="stylesheet" href="style.css?v=2.1" />
+    <link rel="stylesheet" href="style.css?v=2.2" />
     <link rel="icon" href="data:," />
   </head>
   <body>
     <canvas id="space"></canvas
     ><canvas id="screen" aria-label="星球建造区"></canvas>
     <main id="hud">
+      <div id="playArea" aria-hidden="true"></div>
       <header>
         <div class="brand">
           <svg viewBox="0 0 54 54">
@@ -36,7 +40,7 @@
         <div class="bar glass" id="resources"></div>
         <div class="controls">
           <div class="glass speeds" id="speeds"></div>
-          <button id="settings" class="glass square" title="设置"></button>
+          <button id="settings" class="glass square" title="设置" aria-label="设置"></button>
         </div>
       </header>
       <button class="mission glass" id="mission"></button>
@@ -52,6 +56,6 @@
       <div id="dialog" class="glass" role="dialog"></div>
     </div>
     <div id="load">正在生成星球…</div>
-    <script src="game.js?v=2.1"></script>
+    <script src="game.js?v=2.2"></script>
   </body>
 </html>

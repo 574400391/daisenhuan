@@ -1,3 +1,4 @@
+import { handheld, measure, watchSize, targetZoom } from './viewport.js'
 import * as T from 'three'
 import { V, Batch, model, rotor, illuminate, up } from './models.js'
 import {
@@ -27,7 +28,8 @@ export function view() {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  const shadowSize = handheld.matches ? 1024 : 2048
+  sun.shadow.mapSize.set(shadowSize, shadowSize)
   Object.assign(sun.shadow.camera, {
     left: -7,
     right: 7,
@@ -103,27 +105,32 @@ export function view() {
     renderer.render(s, cam)
     return (icons[type] = canvas.toDataURL())
   }
-  let aspect, unit
+  let unit, screenWidth, screenHeight
+  const offset = V()
+  function updateCamera() {
+    camera.position.set(offset.x / zoom, offset.y / zoom, 27)
+    camera.zoom = zoom
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+  }
   function resize() {
-    let w = innerWidth,
-      h = innerHeight
-    aspect = w / h
-    renderer.setPixelRatio(
-      Math.min(1.6, devicePixelRatio, Math.sqrt(2400000 / w / h)),
-    )
+    const layout = measure(canvas)
+    if (!layout.w || !layout.h) return
+    const { w, h, x, y, ratio } = layout
+    unit = layout.unit
+    screenWidth = w
+    screenHeight = h
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
     renderer.setSize(w, h, false)
-    unit = Math.min(h * 0.067, w * 0.083)
-    const height = h / unit,
-      width = w / unit,
-      y = (h < 640 ? 12 : 20) / unit
+    offset.set((w / 2 - x) / unit, (y - h / 2) / unit, 0)
     Object.assign(camera, {
-      left: -width / 2,
-      right: width / 2,
-      top: height / 2 - y,
-      bottom: -height / 2 - y,
+      left: -w / unit / 2,
+      right: w / unit / 2,
+      top: h / unit / 2,
+      bottom: -h / unit / 2,
       zoom,
     })
-    camera.updateProjectionMatrix()
+    updateCamera()
   }
   function rebuild(buildings) {
     for (let m of [decor, facilities])
@@ -231,7 +238,7 @@ export function view() {
   const ray = new T.Raycaster()
   function pick(x, y, building = true) {
     ray.setFromCamera(
-      { x: (x / innerWidth) * 2 - 1, y: 1 - (y / innerHeight) * 2 },
+      { x: (x / screenWidth) * 2 - 1, y: 1 - (y / screenHeight) * 2 },
       camera,
     )
     let group = sphere.root.visible ? sphere.root : world
@@ -259,12 +266,11 @@ export function view() {
           V(0, 0.06, 0.9982).normalize(),
         )
       : new T.Quaternion()
-    magnify(1, true)
+    magnify(targetZoom(tile, unit), true)
   }
   function magnify(x, absolute = false) {
     zoom = Math.min(2.85, Math.max(0.65, absolute ? x : zoom * x))
-    camera.zoom = zoom
-    camera.updateProjectionMatrix()
+    updateCamera()
   }
   let jumpTime = -10
   function warp() {
@@ -315,7 +321,7 @@ export function view() {
     magnify(1, true)
     auto = null
   }
-  window.addEventListener('resize', resize)
+  watchSize(resize)
   return {
     launch,
     warp,

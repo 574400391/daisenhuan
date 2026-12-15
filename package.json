@@ -11,7 +11,8 @@
     "test:balance": "node .test/balance.js",
     "test:voyage": "node .test/voyage.js",
     "test:music": "node .test/music.js",
-    "test:score": "node .test/score.js"
+    "test:score": "node .test/score.js",
+    "test:mobile": "node .test/mobile.js && node .test/mobile.js --lite"
   },
   "dependencies": {
     "three": "^0.180.0"
